@@ -8,9 +8,10 @@ expressible as "follow the surrounding code" is intentionally omitted.
 ## Architecture
 
 - **Per-vault operations live on the `Vault` class.** `ByzantineClient` is
-  a factory only: `createVault`, `deployAdapter`, `findAdapter`, network
-  helpers, signer management. Don't add per-vault read/write methods to
-  `ByzantineClient`.
+  a factory plus adapter-level reads: `createVault`, `deployAdapter`,
+  `findAdapter`, adapter reads (`getMarketState`, `getRealAssets`, …),
+  network helpers, signer management. Don't add per-vault read/write
+  methods to `ByzantineClient`.
 - **Vault method names match the contract.** `vault.owner()`, not
   `vault.getOwner()`. `vault.totalAssets()`, not `vault.getTotalAssets()`.
   ERC20 methods follow the standard (`balanceOf`, `allowance`).
@@ -72,6 +73,14 @@ shapes only:
 Don't introduce new helpers in another shape. If you need a new conversion,
 add it to this module following the same naming and bigint-only rule.
 
+## Exit liquidity
+
+`src/utils/exitLiquidity.ts`, `withdrawPlan.ts` and `publicAllocator.ts`
+are read/plan-only: they return numbers and `TxRequest`s, never send.
+`vault.exitLiquidity()` / `vault.planExit()` are thin wrappers over them.
+Keep new venue kinds in `exitLiquidity.ts`; an unknown kind must count
+for nothing rather than guess.
+
 ## Adapter contracts
 
 - Adapter and adapter-factory `ethers.Contract` instances are built through
@@ -105,16 +114,17 @@ file — the contract's own ABI is the source of truth.
   - `test/unit/` — pure, no RPC, default `npm test`.
   - `test/integration-read/` — RPC only.
   - `test/integration-write/` — full e2e (RPC + signer + funds).
-- Shared setup helpers in `test/_setup.ts`: `setupReadOnly`,
-  `setupSigner`, `setupWithFreshVault`. Don't duplicate the
-  `provider / wallet / client / me` boilerplate in test files.
+- Read tests get their `provider / client` from `setupReadOnly()` in
+  `test/_setup.ts`. Write tests use the per-test Anvil fixtures in
+  `test/_test.ts` (`anvil`, `freshVault`, `fundedVault`). Don't duplicate
+  the `provider / wallet / client / me` boilerplate in test files.
 - Shared fixtures (`ADDR_A..D`, `DEAD_ADDRESS`, `ID_DATA_ZERO`,
   `RAW_DATA`, signature `r/s`) live in `test/_fixtures.ts`. Don't redefine
   these in individual test files.
 - Test naming convention: `provider`, `wallet`, `client`, `me`
   (running address), `vault`, `ctx` (return value of a setup helper).
 - 🚨 `TEST_VAULT_ADDRESS` is **read-only**. Write-side tests must always
-  use `setupWithFreshVault()` and operate on a freshly-deployed vault —
+  use the `freshVault` / `fundedVault` fixtures and operate on a freshly-deployed vault —
   they must never target a user-supplied address.
 
 ## Examples

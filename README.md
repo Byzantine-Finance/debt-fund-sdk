@@ -22,7 +22,11 @@ Breaking change vs v1: every `client.X(vaultAddress, ...)` call became `vault.X(
 
 **v2.0.2** fixes the encoding of `idData("this/marketParams", ...)` (was bytes-wrapped, now inline-tuple) so its `keccak256` actually matches the bucket id the Morpho V1 adapter exposes. The signature now takes a `MarketParams` struct directly. A new `idHash(type, ...)` helper returns the hashed bucket id in one call.
 
+**v2.0.3 – v2.0.6** rename `MorphoMarketV1Adapter` to `MorphoMarketV1AdapterV2`, add live `realAssets` and allocation reads across adapter clients, export `classifyMorphoFlavour` and `TIMELOCK_FUNCTIONS`, and decode custom errors raised at any call depth (see [Error decoding](#error-decoding)).
+
 **v2.1.0** adds exit-liquidity reads and withdrawal planning: `vault.exitLiquidity()` (idle, liquidity adapter, force-deallocatable positions, nested VaultV2s followed down), `vault.planExit(...)` / `planWithdraw` and `planTransactions` to build the `forceDeallocate` and PublicAllocator `reallocateTo` calls. See [Exit liquidity](#exit-liquidity--withdrawal-planning).
+
+**v2.1.1** exports `destinationHeadroom`, types `PUBLIC_ALLOCATOR` as per-chain addresses, and relaxes `planPaPull` to only need the position, `maxOut` and destinations.
 
 ## Supported networks
 
@@ -746,6 +750,10 @@ DEBUG=1 npm run test:integration:write
 #      block 12345 | gas 184302 @ 0.012 gwei | cost 0.00000022 native
 ```
 
+## Disclaimer
+
+This SDK builds transactions that move real funds and has not been audited. It is provided as is, without warranty. Try your flows on an Anvil fork first, and never use your main wallet's mnemonic with the examples.
+
 ## License
 
-ISC
+[MIT](./LICENSE)

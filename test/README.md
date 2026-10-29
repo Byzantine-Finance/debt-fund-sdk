@@ -22,8 +22,9 @@ DEBUG=1 npm run test:integration:write   # per-tx gas / hash / cost logging
 ### Unit (`test/unit/`)
 
 Pure logic — no I/O. Tests calldata builders (`Actions.*`), conversions
-(`parseAmount`, `parsePercent`, `parseAnnualRate`), error decoding,
-network registry, adapter routing, etc. Uses `_fixtures.ts` for
+(`parseAmount`, `parsePercent`, `parseAnnualRate`), error decoding and the
+revert dictionary, network registry, adapter routing and live-value reads,
+exit liquidity and the withdraw planner, etc. Uses `_fixtures.ts` for
 deterministic addresses (ADDR_A..D, DEAD, ZERO). Always green, always
 fast — these run in CI on every PR.
 
@@ -33,7 +34,8 @@ Hits a real RPC (Base by default) read-only. Verifies the SDK against
 *production* contracts: factory deployments, network config, a known
 populated vault.
 
-Skipped when `RPC_URL` is unset. Uses `TEST_VAULT_ADDRESS` for the
+Skipped when `RPC_URL` is unset. Gets its `provider` / `client` from
+`setupReadOnly()` in `_setup.ts`. Uses `TEST_VAULT_ADDRESS` for the
 populated-vault checks (read-only — never written to).
 
 ### Integration · write (`test/integration-write/`)

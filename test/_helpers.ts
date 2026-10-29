@@ -23,7 +23,7 @@ export const hasRpcAndSigner = () => hasRpc() && MNEMONIC.length > 0;
  * 🚨 READ-ONLY. This address is only used by `integration-read/*` tests
  * to verify reads against a real, populated vault. Never deploy, never
  * write — write-side integration tests always create a *fresh* vault
- * via `setupWithFreshVault()` and operate exclusively on that vault.
+ * via the `freshVault` fixture (`_test.ts`) and operate exclusively on that vault.
  */
 export const hasTestVault = () => hasRpc() && TEST_VAULT_ADDRESS.length > 0;
 
